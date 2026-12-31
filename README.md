@@ -41,6 +41,12 @@ Replace the path and use the local Python executable name.
 
 Existing clients can keep using `python -m interactive_ssh_mcp`.
 
+## Agent skill
+
+The optional Purrsist skill lives in [`skills/purrsist/SKILL.md`](skills/purrsist/SKILL.md).
+It guides agents through interactive prompts, pagers, screen inspection
+and recovery when a command may have been only partially delivered.
+
 ## Before connecting
 
 Purrsist uses the SSH configuration and permissions of the account running
