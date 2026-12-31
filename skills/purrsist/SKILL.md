@@ -13,7 +13,8 @@ Check for a tool error before parsing the result.
 
 1. Use `ssh_list` to find sessions on this server. Reuse a session only when
    it belongs to the task and you can verify its current host and mode with
-   `ssh_screen`. Leave unrelated sessions alone.
+   `ssh_screen`. A matching host alone does not establish ownership. If
+   another agent may be using the terminal, open your own session.
 2. Otherwise call `ssh_open` with the approved OpenSSH host or alias. Save
    the returned `session_id`. Opening starts a terminal. Login may still be
    pending.
@@ -40,12 +41,23 @@ Example `ssh_write` arguments after verifying a Linux shell or Windows
 command prompt. Substitute the actual session ID.
 
 ```json
-{"session_id":"SESSION_ID","text":"hostname\r"}
+{"session_id":"SESSION_ID","text":"hostname\u000d"}
 ```
 
+Enter is one carriage return (CR, byte `0x0D`). In JSON, `\u000d` and `\r`
+both encode it. A double escape such as `"hostname\\r"` sends a literal
+backslash and `r`. Expect `bytes_written` to be 9 for the example above.
+If the screen shows literal escape text, inspect and clear the pending
+line before retrying. Sending Enter could execute the mistyped command.
+
+If your client drops a trailing CR, send the command without Enter.
+Check the UTF-8 byte count and use `ssh_screen` to verify the pending line.
+Only if it matches exactly, send `"\u000d"` as the entire `text` of a
+second write. Expect one byte and read for the result.
+
 Check which shell is active before choosing syntax, especially cmd.exe versus
-PowerShell. Send `exit\r` separately and confirm the parent prompt or EOF
-before sending anything else.
+PowerShell. Send `exit` with a CR separately and confirm the parent prompt
+or EOF before sending anything else.
 
 ## Handle interactive states
 
